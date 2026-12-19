@@ -1,798 +1,887 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TDL AI Chatbot v4</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <style>
-    /* ===== RESET ===== */
-    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; font-family:'Be Vietnam Pro',sans-serif; background:#fff; }
-    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TDL AI Chatbot v5 — Thành Đạt LED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"></noscript>
+<style>
+  :root{
+    --blue:#0369a1; --blue2:#0ea5e9; --ink:#0f172a; --muted:#64748b;
+    --line:#e2e8f0; --bg:#f4f8fc; --card:#fff; --amber:#d97706; --green:#16a34a;
+    --radius:16px; --shadow:0 8px 30px rgba(2,32,54,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden}
+  body{font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer}
+  a{color:inherit}
+  #tdl-widget{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:var(--bg)}
 
-    /* ===== LAYOUT ===== */
-    #tdl-widget { position:relative; width:100%; height:100%; }
-    #tdl-bubble-btn, .tdl-tooltip { display:none !important; }
-    #tdl-panel { position:absolute; inset:0; display:flex; flex-direction:column; overflow:hidden; background:#fff; }
+  /* ---------- Header ---------- */
+  .tdl-header{flex-shrink:0;background:linear-gradient(135deg,#075985 0%,var(--blue) 55%,var(--blue2) 100%);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:11px;box-shadow:0 2px 14px rgba(3,105,161,.35);z-index:5}
+  .tdl-avatar{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;position:relative;flex-shrink:0;letter-spacing:.5px}
+  .tdl-dot{position:absolute;right:0;bottom:1px;width:11px;height:11px;border-radius:50%;background:#4ade80;border:2px solid #075985}
+  .tdl-head-info{flex:1;min-width:0}
+  .tdl-head-name{font-size:15.5px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tdl-head-sub{font-size:11.5px;opacity:.88;display:flex;align-items:center;gap:5px;margin-top:2px}
+  .tdl-head-sub .pulse{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}70%{box-shadow:0 0 0 6px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+  .tdl-head-btns{display:flex;gap:8px;flex-shrink:0}
+  .tdl-head-btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:999px;padding:9px 13px;font-size:12.5px;font-weight:700;text-decoration:none;transition:transform .12s,opacity .12s;white-space:nowrap}
+  .tdl-head-btn:active{transform:scale(.96)}
+  .tdl-head-btn.zalo{background:#fff;color:#075985}
+  .tdl-head-btn.quote{background:#f59e0b;color:#fff;box-shadow:0 4px 14px rgba(245,158,11,.45)}
+  @media (max-width:420px){.tdl-head-btn{padding:8px 10px;font-size:12px}.tdl-head-name{font-size:14.5px}}
 
-    /* ===== HEADER ===== */
-    .tdl-header { background:linear-gradient(135deg,#0369a1 0%,#0ea5e9 100%); padding:14px 16px; display:flex; align-items:center; gap:11px; flex-shrink:0; }
-    .tdl-header-avatar { width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,0.18); border:2px solid rgba(255,255,255,0.4); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; position:relative; flex-shrink:0; }
-    .tdl-avatar-dot { position:absolute; bottom:1px; right:1px; width:11px; height:11px; background:#4ade80; border-radius:50%; border:2px solid #0369a1; }
-    .tdl-header-info { flex:1; min-width:0; }
-    .tdl-header-name { font-size:14px; font-weight:700; color:#fff; line-height:1.2; }
-    .tdl-header-sub { font-size:11.5px; color:rgba(255,255,255,0.8); margin-top:2px; display:flex; align-items:center; gap:5px; }
-    .tdl-header-sub::before { content:''; width:6px; height:6px; border-radius:50%; background:#4ade80; flex-shrink:0; }
-    .tdl-header-actions { display:flex; gap:6px; }
-    .tdl-header-btn { width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.15); border:none; cursor:pointer; color:#fff; display:flex; align-items:center; justify-content:center; transition:background 0.2s; flex-shrink:0; text-decoration:none; }
-    .tdl-header-btn:hover { background:rgba(255,255,255,0.28); }
+  /* ---------- Quick groups ---------- */
+  .tdl-groups{flex-shrink:0;background:#fff;border-bottom:1px solid var(--line);padding:9px 12px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tdl-groups::-webkit-scrollbar{display:none}
+  .tdl-group{flex-shrink:0;border:1.5px solid #dbeafe;background:#eff6ff;color:#075985;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;transition:background .15s,color .15s}
+  .tdl-group:hover,.tdl-group.active{background:var(--blue);color:#fff;border-color:var(--blue)}
 
+  /* ---------- Chat ---------- */
+  #tdl-chat{flex:1;overflow-y:auto;padding:16px 14px 10px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+  #tdl-chat::-webkit-scrollbar{width:4px}
+  #tdl-chat::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+  .tdl-welcome{text-align:center;padding:8px 10px 2px}
+  .tdl-welcome .icon{width:54px;height:54px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,#dbeafe,#bae6fd);display:flex;align-items:center;justify-content:center;font-size:24px}
+  .tdl-welcome h3{font-size:15.5px;font-weight:800;margin-bottom:5px}
+  .tdl-welcome p{font-size:13px;color:var(--muted);line-height:1.55;max-width:340px;margin:0 auto}
+  .tdl-msg{display:flex;gap:8px;align-items:flex-end;animation:fadeUp .22s ease;max-width:100%}
+  .tdl-msg.user{flex-direction:row-reverse}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .tdl-msg-ava{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;flex-shrink:0}
+  .tdl-msg.ai .tdl-msg-ava{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff}
+  .tdl-msg.user .tdl-msg-ava{background:#334155;color:#e2e8f0}
+  .tdl-bubble{max-width:84%;padding:10px 13px;font-size:13.5px;line-height:1.6;word-break:break-word}
+  .tdl-msg.ai .tdl-bubble{background:var(--card);border:1px solid #e8f0fe;border-radius:4px 16px 16px 16px;box-shadow:0 1px 5px rgba(2,32,54,.06)}
+  .tdl-msg.user .tdl-bubble{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-radius:16px 4px 16px 16px}
+  .tdl-bubble b{font-weight:700}
+  .tdl-typing{display:flex;gap:4px;padding:4px 2px}
+  .tdl-typing span{width:6px;height:6px;border-radius:50%;background:#94a3b8;animation:blink 1.2s infinite}
+  .tdl-typing span:nth-child(2){animation-delay:.15s}.tdl-typing span:nth-child(3){animation-delay:.3s}
+  @keyframes blink{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
 
+  /* Chips / options */
+  .tdl-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .tdl-chips-label{width:100%;font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#94a3b8}
+  .tdl-chip{border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:600;transition:background .15s,color .15s}
+  .tdl-chip:hover:not(:disabled){background:var(--blue);color:#fff;border-color:var(--blue)}
+  .tdl-chip:disabled{opacity:.5;cursor:not-allowed}
+  .tdl-chip.primary{background:#f59e0b;border-color:#f59e0b;color:#fff}
+  .tdl-chip.primary:hover:not(:disabled){background:#d97706;border-color:#d97706}
+  .tdl-chip.zalo{background:#dcfce7;border-color:#86efac;color:#166534}
+  .tdl-chip.zalo:hover:not(:disabled){background:var(--green);color:#fff;border-color:var(--green)}
+  a.tdl-chip{text-decoration:none;display:inline-flex;align-items:center}
 
-    /* ===== CHAT AREA ===== */
-    #tdl-chat { flex:1; overflow-y:auto; padding:14px 14px 6px; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth; background:#f8fafc; }
-    #tdl-chat::-webkit-scrollbar { width:4px; }
-    #tdl-chat::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:4px; }
+  /* Product card */
+  .tdl-prod{background:#f8fafc;border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:10px}
+  .tdl-prod-name{font-weight:700;font-size:13.5px;line-height:1.4}
+  .tdl-prod-sku{color:#94a3b8;font-size:11px;margin:2px 0 9px}
+  .tdl-prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+  .tdl-stat{background:#fff;border:1px solid #eef2f7;border-radius:8px;padding:7px 9px}
+  .tdl-stat-lbl{font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:#94a3b8}
+  .tdl-stat-val{font-size:12.5px;font-weight:700;margin-top:2px}
+  .tdl-stat-val.price{color:var(--amber);font-size:14.5px}
+  .tdl-prod-spec{font-size:12px;color:#475569;line-height:1.55;margin-bottom:10px;white-space:pre-line}
+  .tdl-prod-actions{display:flex;gap:7px}
+  .tdl-prod-actions .tdl-chip{flex:1;text-align:center;justify-content:center}
 
-    /* Welcome */
-    .tdl-welcome { text-align:center; padding:15px 8px 5px; }
-    .tdl-welcome-icon { width:52px; height:52px; background:linear-gradient(135deg,#dbeafe,#bfdbfe); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; margin:0 auto 12px; }
-    .tdl-welcome h3 { font-size:15px; font-weight:700; color:#0f172a; margin-bottom:6px; }
-    .tdl-welcome p { font-size:13px; color:#64748b; line-height:1.5; }
+  .tdl-summary{background:#fffbeb;border:1px solid #fde68a;border-radius:13px;padding:12px;margin-top:10px;font-size:13px;line-height:1.65}
+  .tdl-summary b{color:#92400e}
 
-    /* Messages */
-    .tdl-msg { display:flex; gap:8px; align-items:flex-end; animation:tdlFadeIn 0.22s ease; }
-    .tdl-msg.user { flex-direction:row-reverse; }
-    @keyframes tdlFadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+  /* ---------- Input ---------- */
+  .tdl-input-wrap{flex-shrink:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .tdl-input-row{display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1.5px solid transparent;border-radius:999px;padding:5px 5px 5px 15px;transition:border-color .15s,background .15s}
+  .tdl-input-row:focus-within{border-color:#7dd3fc;background:#fff}
+  .tdl-input-row input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;color:var(--ink);padding:6px 0}
+  .tdl-input-row input::placeholder{color:#94a3b8}
+  .tdl-send{width:38px;height:38px;border:none;border-radius:50%;background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .15s,transform .12s}
+  .tdl-send:active{transform:scale(.93)}
+  .tdl-send:disabled{opacity:.35;cursor:not-allowed}
+  .tdl-input-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:0 2px;gap:10px}
+  .tdl-quote-open{border:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:12.5px;font-weight:800;border-radius:999px;padding:8px 15px;box-shadow:0 4px 14px rgba(217,119,6,.35);flex-shrink:0}
+  .tdl-input-hint{font-size:10.5px;color:#b6c2d2;text-align:right;line-height:1.4}
 
-    .tdl-msg-avatar { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0; }
-    .tdl-msg.ai  .tdl-msg-avatar { background:linear-gradient(135deg,#0ea5e9,#0369a1); color:#fff; }
-    .tdl-msg.user .tdl-msg-avatar { background:#334155; color:#e2e8f0; }
+  /* ---------- Quote modal ---------- */
+  .tdl-overlay{position:fixed;inset:0;background:rgba(15,23,42,.66);backdrop-filter:blur(3px);z-index:50;display:none;align-items:flex-end;justify-content:center}
+  .tdl-overlay.open{display:flex}
+  .tdl-modal{background:#fff;width:100%;max-width:480px;max-height:94dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:slideUp .25s ease}
+  @media (min-width:560px){.tdl-overlay{align-items:center;padding:18px}.tdl-modal{border-radius:20px}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .tdl-modal-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
+  .tdl-modal-head h3{font-size:17px;font-weight:800;flex:1}
+  .tdl-modal-close{border:none;background:#f1f5f9;width:32px;height:32px;border-radius:50%;font-size:15px;color:#475569;flex-shrink:0}
+  .tdl-modal-sub{font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:14px}
+  .tdl-field{margin-bottom:12px}
+  .tdl-field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:5px}
+  .tdl-field label .req{color:#dc2626}
+  .tdl-field input,.tdl-field select,.tdl-field textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;font-family:inherit;font-size:14px;color:var(--ink);background:#fff;outline:none;transition:border-color .15s}
+  .tdl-field textarea{resize:vertical;min-height:64px;line-height:1.5}
+  .tdl-field input:focus,.tdl-field select:focus,.tdl-field textarea:focus{border-color:var(--blue2)}
+  .tdl-field .err{display:none;font-size:11.5px;color:#dc2626;margin-top:4px}
+  .tdl-field.invalid input{border-color:#fca5a5}
+  .tdl-field.invalid .err{display:block}
+  .tdl-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:400px){.tdl-form-row{grid-template-columns:1fr}}
+  .tdl-submit{width:100%;border:none;border-radius:13px;padding:14px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:15px;font-weight:800;box-shadow:0 6px 18px rgba(217,119,6,.35);transition:opacity .15s}
+  .tdl-submit:disabled{opacity:.55;cursor:not-allowed}
+  .tdl-form-alt{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:#94a3b8;font-size:11.5px}
+  .tdl-form-alt::before,.tdl-form-alt::after{content:'';flex:1;height:1px;background:var(--line)}
+  .tdl-zalo-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:13px;background:#dcfce7;color:#166534;font-weight:800;font-size:14px;text-decoration:none;border:1.5px solid #86efac}
+  .tdl-form-msg{display:none;border-radius:11px;padding:11px 13px;font-size:13px;line-height:1.55;margin-bottom:12px}
+  .tdl-form-msg.ok{display:block;background:#dcfce7;color:#166534;border:1px solid #86efac}
+  .tdl-form-msg.fail{display:block;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
 
-    .tdl-bubble { max-width:82%; padding:10px 13px; font-size:13.5px; line-height:1.55; word-break:break-word; }
-    .tdl-msg.ai  .tdl-bubble { background:#fff; color:#1e293b; border:1px solid #e8f0fe; border-radius:4px 16px 16px 16px; box-shadow:0 1px 4px rgba(0,0,0,0.05); }
-    .tdl-msg.user .tdl-bubble { background:linear-gradient(135deg,#0ea5e9,#0369a1); color:#fff; border-radius:16px 16px 4px 16px; }
-    .tdl-msg-time { font-size:10px; color:#94a3b8; margin-top:3px; padding:0 4px; }
-    .tdl-msg.user .tdl-msg-time { text-align:right; }
-
-    /* Typing */
-    .tdl-typing { display:flex; gap:4px; align-items:center; padding:4px 2px; }
-    .tdl-typing span { width:5px; height:5px; background:#94a3b8; border-radius:50%; animation:tdlBounce 1.2s infinite; }
-    .tdl-typing span:nth-child(2) { animation-delay:0.15s; }
-    .tdl-typing span:nth-child(3) { animation-delay:0.30s; }
-    @keyframes tdlBounce { 0%,60%,100%{transform:none;opacity:0.4}30%{transform:translateY(-5px);opacity:1} }
-
-    /* ===== GỢI Ý TIẾP THEO (CONTEXTUAL SUGGESTIONS) ===== */
-    .tdl-suggest-row {
-        display:flex; flex-wrap:wrap; gap:6px;
-        margin-top:10px; padding-top:10px;
-        border-top:1px solid #edf2f7;
-    }
-    .tdl-suggest-label {
-        width:100%; font-size:10.5px; color:#94a3b8; font-weight:600;
-        text-transform:uppercase; letter-spacing:0.4px; margin-bottom:2px;
-    }
-    .tdl-chip {
-        font-size:12px; padding:6px 13px; border-radius:20px;
-        border:1.5px solid #dbeafe; background:#eff6ff; color:#1d4ed8;
-        cursor:pointer; font-weight:500; transition:all 0.18s;
-        display:flex; align-items:center; gap:4px;
-    }
-    .tdl-chip:hover:not(:disabled) { background:#dbeafe; border-color:#93c5fd; transform:translateY(-1px); box-shadow:0 2px 8px rgba(59,130,246,0.12); }
-    .tdl-chip:disabled { opacity:0.55; cursor:not-allowed; }
-
-    /* Product card */
-    .tdl-prod { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-top:10px; font-size:12.5px; }
-    .tdl-prod-name { font-weight:700; color:#0f172a; font-size:13px; margin-bottom:4px; }
-    .tdl-prod-sku { color:#94a3b8; font-size:11px; margin-bottom:8px; }
-    .tdl-prod-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
-    .tdl-prod-stat { background:#fff; border-radius:8px; padding:7px 9px; border:1px solid #f0f4f8; }
-    .tdl-prod-stat-lbl { font-size:10px; color:#94a3b8; font-weight:600; text-transform:uppercase; }
-    .tdl-prod-stat-val { font-size:12.5px; font-weight:700; color:#0f172a; margin-top:2px; }
-    .tdl-prod-stat-val.price { color:#d97706; font-size:14px; }
-    .tdl-prod-link { display:flex; align-items:center; justify-content:center; gap:6px; padding:9px; border-radius:8px; background:linear-gradient(135deg,#0ea5e9,#0369a1); color:#fff; text-decoration:none; font-size:12.5px; font-weight:700; transition:opacity 0.2s; }
-    .tdl-prod-link:hover { opacity:0.88; }
-
-    /* ===== FLOATING QUICK REPLIES ===== */
-    .tdl-floating { display:flex; flex-direction:column; align-items:flex-end; gap:8px; padding:10px 14px; background:#f8fafc; border-top:1px solid rgba(226,232,240,0.6); flex-shrink:0; }
-    .tdl-float-btn { display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #e2e8f0; padding:8px 16px; border-radius:24px; font-size:13px; font-weight:600; color:#1e293b; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.04); transition:all 0.2s; white-space:nowrap; }
-    .tdl-float-btn:hover:not(:disabled) { background:#eff6ff; border-color:#3b82f6; color:#2563eb; transform:translateY(-1px); }
-    .tdl-float-btn:disabled { opacity:0.55; cursor:not-allowed; }
-    .tdl-float-arrow { font-size:11px; color:#94a3b8; }
-
-    /* ===== HINT GRID 4 CỘT ===== */
-    .tdl-hints {
-        display:grid;
-        grid-template-columns:repeat(4,1fr);
-        gap:6px;
-        padding:8px 12px;
-        flex-shrink:0;
-        border-top:1px solid #f0f4f8;
-        background:#fff;
-    }
-    .tdl-hint {
-        font-size:11px; padding:7px 4px; border-radius:10px;
-        border:1px solid #e2e8f0; background:#f8fafc; color:#64748b;
-        cursor:pointer; transition:all 0.18s; font-weight:600;
-        text-align:center; display:flex; flex-direction:column;
-        align-items:center; gap:3px; line-height:1.3;
-    }
-    .tdl-hint .hint-icon { font-size:15px; line-height:1; }
-    .tdl-hint .hint-label { font-size:10px; font-weight:600; }
-    .tdl-hint:hover:not(:disabled) { background:#eff6ff; border-color:#93c5fd; color:#1d4ed8; }
-    .tdl-hint:disabled { opacity:0.55; cursor:not-allowed; }
-
-    /* ===== INPUT AREA ===== */
-    .tdl-input-area { padding:10px 12px 12px; background:#fff; border-top:1px solid #f0f4f8; flex-shrink:0; }
-    .tdl-input-row { display:flex; align-items:center; gap:8px; background:#f1f5f9; border-radius:24px; padding:6px 6px 6px 14px; border:1.5px solid transparent; transition:border-color 0.2s; }
-    .tdl-input-row:focus-within { border-color:#93c5fd; background:#fff; }
-    .tdl-input-row input { flex:1; background:transparent; border:none; outline:none; font-size:13.5px; color:#0f172a; font-family:'Be Vietnam Pro',sans-serif; padding:4px 0; }
-    .tdl-input-row input::placeholder { color:#94a3b8; }
-    .tdl-send-btn { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#0ea5e9,#0369a1); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#fff; flex-shrink:0; transition:opacity 0.2s; }
-    .tdl-send-btn:disabled { opacity:0.35; cursor:not-allowed; }
-
-    /* ===== FOOTER: Báo giá TRÁI, hint phải ===== */
-    .tdl-input-footer {
-        display:flex; align-items:center; justify-content:space-between;
-        margin-top:7px; padding:0 4px;
-    }
-    /* Nút báo giá bên TRÁI – nổi bật hơn */
-    .tdl-quote-btn {
-        display:flex; align-items:center; gap:5px;
-        font-size:12px; font-weight:700; color:#fff;
-        background:linear-gradient(135deg,#0ea5e9,#0369a1);
-        border:none; border-radius:20px; padding:6px 14px;
-        cursor:pointer; font-family:'Be Vietnam Pro',sans-serif;
-        transition:opacity 0.2s; flex-shrink:0;
-    }
-    .tdl-quote-btn:hover { opacity:0.88; }
-    .tdl-input-hint { font-size:10.5px; color:#cbd5e1; text-align:right; }
-
-    /* Nút Xem thêm sản phẩm */
-    .tdl-xem-them {
-        display:flex; align-items:center; justify-content:center; gap:6px;
-        width:100%; margin-top:8px; padding:9px;
-        border-radius:8px; border:1.5px dashed #93c5fd;
-        background:#f0f9ff; color:#0369a1;
-        font-size:12.5px; font-weight:700;
-        font-family:'Be Vietnam Pro',sans-serif;
-        cursor:pointer; transition:all 0.18s;
-    }
-    .tdl-xem-them:hover { background:#dbeafe; border-color:#3b82f6; }
-
-    /* ===== TOAST ===== */
-    .tdl-toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:#1e293b; color:#fff; padding:8px 18px; border-radius:99px; font-size:13px; font-weight:500; z-index:999999; pointer-events:none; white-space:nowrap; animation:tdlToastIn 0.2s ease; }
-    @keyframes tdlToastIn { from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%)} }
-
-    /* ===== MODAL ===== */
-    .tdl-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); z-index:1000000; display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity 0.25s; }
-    .tdl-overlay.open { opacity:1; pointer-events:all; }
-    .tdl-modal { background:#fff; border-radius:20px; padding:24px; width:100%; max-width:380px; box-shadow:0 20px 50px rgba(0,0,0,0.18); transform:scale(0.94); transition:transform 0.25s; }
-    .tdl-overlay.open .tdl-modal { transform:scale(1); }
-    .tdl-modal-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
-    .tdl-modal-hdr h3 { font-size:16px; font-weight:700; color:#0f172a; }
-    .tdl-modal-close { width:30px; height:30px; border-radius:50%; background:#f1f5f9; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#64748b; font-size:16px; transition:background 0.2s; }
-    .tdl-modal-close:hover { background:#e2e8f0; }
-    .tdl-form-group { margin-bottom:13px; }
-    .tdl-form-group label { display:block; font-size:12px; font-weight:600; color:#374151; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.4px; }
-    .tdl-form-group input, .tdl-form-group textarea { width:100%; background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:10px; padding:10px 12px; font-size:13.5px; font-family:'Be Vietnam Pro',sans-serif; color:#0f172a; outline:none; transition:border-color 0.2s; resize:none; }
-    .tdl-form-group input:focus, .tdl-form-group textarea:focus { border-color:#93c5fd; background:#fff; }
-    .tdl-form-submit { width:100%; padding:12px; border-radius:10px; border:none; background:linear-gradient(135deg,#0ea5e9,#0369a1); color:#fff; font-size:14px; font-weight:700; font-family:'Be Vietnam Pro',sans-serif; cursor:pointer; margin-top:4px; transition:opacity 0.2s; }
-    .tdl-form-submit:hover:not(:disabled) { opacity:0.9; }
-    .tdl-form-submit:disabled { opacity:0.45; cursor:not-allowed; }
-    </style>
+  .tdl-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:#0f172a;color:#fff;padding:9px 17px;border-radius:999px;font-size:12.5px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90%;text-align:center}
+  .tdl-toast.show{opacity:1;transform:translateX(-50%)}
+</style>
 </head>
 <body>
-
 <div id="tdl-widget">
-  <div id="tdl-panel">
-
-    <!-- HEADER -->
-    <div class="tdl-header">
-      <div class="tdl-header-avatar" aria-hidden="true">TDL<div class="tdl-avatar-dot"></div></div>
-      <div class="tdl-header-info">
-        <div class="tdl-header-name">TDL AI – Nhân Viên Tư Vấn</div>
-        <div class="tdl-header-sub">Trực tuyến 24/7 · Phản hồi ngay</div>
-      </div>
-      <div class="tdl-header-actions">
-        <a href="https://zalo.me/0986474671" target="_blank" rel="noopener noreferrer"
-           class="tdl-header-btn" aria-label="Liên hệ Zalo" id="cfgZaloBtn">
-          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true">
-            <path d="M12 2C6.477 2 2 6.477 2 12c0 5.523 4.477 10 10 10s10-4.477 10-10c0-5.523-4.477-10-10-10zm4.5 13.5h-9v-1.5l5.5-5.5H7.5V7h9v1.5L11 14h5.5v1.5z"/>
-          </svg>
-        </a>
-        <button class="tdl-header-btn" onclick="tdlOpenModal()" aria-label="Nhận báo giá">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15" aria-hidden="true">
-            <path d="M9 12h6M9 16h6M9 8h6M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/>
-          </svg>
-        </button>
-      </div>
+  <header class="tdl-header">
+    <div class="tdl-avatar">TDL<span class="tdl-dot"></span></div>
+    <div class="tdl-head-info">
+      <div class="tdl-head-name">TDL AI — Tư vấn LED</div>
+      <div class="tdl-head-sub"><span class="pulse"></span><span id="tdl-status">Đang trực tuyến · trả lời ngay</span></div>
     </div>
+    <div class="tdl-head-btns">
+      <a class="tdl-head-btn zalo" id="tdl-zalo-btn" href="https://zalo.me/0986474671" target="_blank" rel="noopener">💬 Zalo</a>
+      <button class="tdl-head-btn quote" id="tdl-quote-btn" type="button">Nhận báo giá</button>
+    </div>
+  </header>
 
+  <nav class="tdl-groups" id="tdl-groups" aria-label="Nhóm tư vấn nhanh"></nav>
 
+  <main id="tdl-chat" aria-live="polite"></main>
 
-    <!-- CHAT -->
-    <main id="tdl-chat" role="log" aria-live="polite" aria-label="Cuộc trò chuyện">
-      <div class="tdl-welcome" id="tdlWelcome">
-        <div class="tdl-welcome-icon" aria-hidden="true">💡</div>
-        <h3>Xin chào! Tôi là TDL AI – trợ lý tư vấn 24/7</h3>
-        <p>Em có thể hỗ trợ gì cho dự án chiếu sáng của anh/chị ạ?</p>
-      </div>
-    </main>
-
-    <!-- FLOATING QUICK REPLIES (ẩn sau tin nhắn đầu) -->
-    <div class="tdl-floating" id="tdlFloating" aria-label="Gợi ý câu hỏi nhanh">
-      <button class="tdl-float-btn" onclick="tdlQuick('chiết khấu đại lý')">
-        <span>🏷️ Chính sách chiết khấu đại lý TDL</span>
-        <span class="tdl-float-arrow" aria-hidden="true">➔</span>
-      </button>
-      <button class="tdl-float-btn" onclick="tdlQuick('linh kiện xuất xứ CO CQ')">
-        <span>📜 Giấy tờ xuất xứ linh kiện CO/CQ</span>
-        <span class="tdl-float-arrow" aria-hidden="true">➔</span>
-      </button>
-      <button class="tdl-float-btn" onclick="tdlQuick('pickleball')">
-        <span>🏸 Tư vấn đèn sân Pickleball chống chói</span>
-        <span class="tdl-float-arrow" aria-hidden="true">➔</span>
-      </button>
-      <button class="tdl-float-btn" onclick="tdlQuick('phương thức thanh toán')">
-        <span>💳 Phương thức thanh toán linh hoạt</span>
-        <span class="tdl-float-arrow" aria-hidden="true">➔</span>
+  <div class="tdl-input-wrap">
+    <div class="tdl-input-row">
+      <input id="tdl-input" type="text" autocomplete="off" enterkeyhint="send"
+             placeholder="Nhập câu hỏi, vd: đèn pha 200w giá bao nhiêu?">
+      <button class="tdl-send" id="tdl-send" type="button" aria-label="Gửi">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.4 19.6 21 12 4.4 4.4l-.01 6.1L15 12 4.39 13.5l.01 6.1Z" fill="currentColor"/></svg>
       </button>
     </div>
-
-    <!-- HINT GRID 4 CỘT -->
-    <div class="tdl-hints" aria-label="Chủ đề gợi ý">
-      <button class="tdl-hint" onclick="tdlQuick('chiết khấu đại lý')">
-        <span class="hint-icon">🏷️</span><span class="hint-label">Chiết khấu</span>
-      </button>
-      <button class="tdl-hint" onclick="tdlQuick('linh kiện xuất xứ CO CQ')">
-        <span class="hint-icon">📜</span><span class="hint-label">CO/CQ</span>
-      </button>
-      <button class="tdl-hint" onclick="tdlQuick('tuổi thọ đèn led')">
-        <span class="hint-icon">⏳</span><span class="hint-label">Tuổi thọ</span>
-      </button>
-      <button class="tdl-hint" onclick="tdlQuick('chính sách bảo hành')">
-        <span class="hint-icon">🛡️</span><span class="hint-label">Bảo hành</span>
-      </button>
-      <button class="tdl-hint" onclick="tdlQuick('phương thức vận chuyển')">
-        <span class="hint-icon">🚚</span><span class="hint-label">Vận chuyển</span>
-      </button>
-      <button class="tdl-hint" onclick="tdlQuick('phương thức thanh toán')">
-        <span class="hint-icon">💳</span><span class="hint-label">Thanh toán</span>
-      </button>
-      <button class="tdl-hint" onclick="tdlQuick('đèn pha')">
-        <span class="hint-icon">🔦</span><span class="hint-label">Đèn pha</span>
-      </button>
-      <button class="tdl-hint" onclick="tdlQuick('đèn nhà xưởng')">
-        <span class="hint-icon">🏭</span><span class="hint-label">Nhà xưởng</span>
-      </button>
-      <button class="tdl-hint" onclick="tdlQuick('đèn sân vườn')">
-        <span class="hint-icon">🌿</span><span class="hint-label">Sân vườn</span>
-      </button>
-      <button class="tdl-hint" onclick="tdlQuick('đèn đường')">
-        <span class="hint-icon">🛣️</span><span class="hint-label">Đèn đường</span>
-      </button>
-      <button class="tdl-hint" onclick="tdlQuick('đèn năng lượng mặt trời')">
-        <span class="hint-icon">☀️</span><span class="hint-label">Năng lượng</span>
-      </button>
-      <button class="tdl-hint" onclick="tdlQuick('linh kiện đèn led')">
-        <span class="hint-icon">⚙️</span><span class="hint-label">Linh kiện</span>
-      </button>
+    <div class="tdl-input-foot">
+      <button class="tdl-quote-open" id="tdl-quote-open" type="button">📋 Nhận báo giá</button>
+      <div class="tdl-input-hint">Hotline/Zalo <b id="tdl-hotline">0986474671</b><br>thanhdatled.com</div>
     </div>
-
-    <!-- INPUT: Báo giá TRÁI, hint phải -->
-    <div class="tdl-input-area">
-      <div class="tdl-input-row">
-        <input type="text" id="tdlQ"
-          placeholder="Hỏi về đèn LED, báo giá, bảo hành..."
-          autocomplete="off" autocorrect="off" spellcheck="false"
-          aria-label="Nhập câu hỏi của bạn" maxlength="500">
-        <button class="tdl-send-btn" id="tdlSendBtn" onclick="tdlSend()" aria-label="Gửi tin nhắn">
-          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true">
-            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-          </svg>
-        </button>
-      </div>
-      <div class="tdl-input-footer">
-        <!-- BÁO GIÁ BÊN TRÁI -->
-        <button class="tdl-quote-btn" onclick="tdlOpenModal()" aria-label="Nhận báo giá">
-          📋 Nhận báo giá
-        </button>
-        <span class="tdl-input-hint">Kho Thành Đạt LED – Realtime</span>
-      </div>
-    </div>
-
   </div>
 </div>
 
-<!-- MODAL LEAD FORM -->
-<div class="tdl-overlay" id="tdlOverlay" role="dialog" aria-modal="true" aria-labelledby="tdlModalTitle">
+<div class="tdl-overlay" id="tdl-overlay" role="dialog" aria-modal="true" aria-labelledby="tdl-modal-title">
   <div class="tdl-modal">
-    <div class="tdl-modal-hdr">
-      <h3 id="tdlModalTitle">📋 Yêu Cầu Báo Giá / Mẫu Đèn</h3>
-      <button class="tdl-modal-close" onclick="tdlCloseModal()" aria-label="Đóng">✕</button>
+    <div class="tdl-modal-head">
+      <h3 id="tdl-modal-title">Nhận báo giá nhanh</h3>
+      <button class="tdl-modal-close" id="tdl-modal-close" type="button" aria-label="Đóng">✕</button>
     </div>
-    <form id="tdlForm" onsubmit="tdlSubmit(event)" novalidate>
-      <div class="tdl-form-group">
-        <label for="tdlName">Họ và Tên <span style="color:#f59e0b" aria-hidden="true">*</span></label>
-        <input type="text" id="tdlName" placeholder="Ví dụ: Nguyễn Văn A" required autocomplete="name">
+    <p class="tdl-modal-sub">Để lại thông tin, đội ngũ Thành Đạt LED sẽ liên hệ báo giá đúng nhu cầu của anh/chị. Thông tin chỉ dùng để tư vấn, không chia sẻ cho bên thứ ba.</p>
+    <div class="tdl-form-msg" id="tdl-form-msg"></div>
+    <form id="tdl-form" novalidate>
+      <div class="tdl-form-row">
+        <div class="tdl-field" id="f-name">
+          <label for="q-name">Họ và tên <span class="req">*</span></label>
+          <input id="q-name" type="text" autocomplete="name" placeholder="Vd: Nguyễn Văn A">
+          <div class="err">Anh/chị nhập giúp em họ tên nhé.</div>
+        </div>
+        <div class="tdl-field" id="f-phone">
+          <label for="q-phone">Số điện thoại / Zalo <span class="req">*</span></label>
+          <input id="q-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Vd: 0986 474 671">
+          <div class="err">Số điện thoại chưa đúng định dạng Việt Nam.</div>
+        </div>
       </div>
-      <div class="tdl-form-group">
-        <label for="tdlPhone">Số điện thoại <span style="color:#f59e0b" aria-hidden="true">*</span></label>
-        <input type="tel" id="tdlPhone" placeholder="Ví dụ: 0986xxxxxx" pattern="[0-9]{9,11}" required autocomplete="tel">
+      <div class="tdl-field">
+        <label for="q-need">Nhu cầu của anh/chị</label>
+        <textarea id="q-need" placeholder="Vd: Đèn pha module 200W cho sân pickleball, cần tư vấn số lượng và báo giá"></textarea>
       </div>
-      <div class="tdl-form-group">
-        <label for="tdlNote">Nhu cầu dự án / Mã đèn quan tâm</label>
-        <textarea id="tdlNote" rows="3" placeholder="Ví dụ: Cần báo giá đèn pha 200W sân Pickleball..." maxlength="1000"></textarea>
+      <div class="tdl-form-row">
+        <div class="tdl-field">
+          <label for="q-qty">Số lượng dự kiến</label>
+          <input id="q-qty" type="text" inputmode="numeric" placeholder="Vd: 12 bộ">
+        </div>
+        <div class="tdl-field">
+          <label for="q-province">Tỉnh / thành giao hàng</label>
+          <input id="q-province" type="text" placeholder="Vd: Hà Nội">
+        </div>
       </div>
-      <button type="submit" class="tdl-form-submit" id="tdlSubmitBtn">GỬI YÊU CẦU NGAY</button>
+      <div class="tdl-form-row">
+        <div class="tdl-field">
+          <label for="q-type">Anh/chị là</label>
+          <select id="q-type">
+            <option value="">— Chọn loại khách —</option>
+            <option value="Khách lẻ">Khách lẻ</option>
+            <option value="Nhà thầu / thợ điện">Nhà thầu / thợ điện</option>
+            <option value="Đại lý / cửa hàng">Đại lý / cửa hàng</option>
+            <option value="Dự án / công trình">Dự án / công trình</option>
+          </select>
+        </div>
+        <div class="tdl-field">
+          <label for="q-sku">Sản phẩm quan tâm</label>
+          <input id="q-sku" type="text" placeholder="Vd: TDLF-MKH200">
+        </div>
+      </div>
+      <button class="tdl-submit" id="q-submit" type="submit">Gửi yêu cầu báo giá</button>
     </form>
+    <div class="tdl-form-alt">hoặc nhắn trực tiếp</div>
+    <a class="tdl-zalo-big" id="tdl-zalo-big" href="https://zalo.me/0986474671" target="_blank" rel="noopener">💬 Nhắn Zalo 0986474671</a>
   </div>
 </div>
+<div class="tdl-toast" id="tdl-toast"></div>
 
 <script>
+'use strict';
+/* ============================================================
+   TDL AI Chatbot v5 — Thành Đạt LED
+   Dữ liệu: Apps Script API (Sheet TDL_CHATBOT_DATA) — giữ nguyên.
+   Không ghi cứng giá/chính sách: mọi giá & chính sách đều lấy từ API.
+   API lỗi -> trả lời trung tính, hướng khách sang Zalo.
+   ============================================================ */
+var API_URL = 'https://script.google.com/macros/s/AKfycbyLIkmrpcl4N5L--bZUkeLVQlVuLsr1nURC3klPWhB7liuTkTETJZniqSS5Z_c8WmwX/exec';
+var DEFAULT_CONFIG = { hotline: '0986474671', zalo: 'https://zalo.me/0986474671', website: 'https://thanhdatled.com' };
+
+/* ---------- Hàm thuần (test được bằng Node) ---------- */
+var Pure = (function () {
+  function normalizeVN(s) {
+    return String(s == null ? '' : s)
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function formatPrice(v) {
+    var n = Number(String(v == null ? '' : v).replace(/[^\d.]/g, ''));
+    if (!n || isNaN(n)) return '';
+    return Math.round(n).toLocaleString('vi-VN') + 'đ';
+  }
+  function safeUrl(u) {
+    var s = String(u || '').trim();
+    return /^https?:\/\//i.test(s) ? s : '';
+  }
+
+  /* Nhóm hàng + từ khoá nhận diện (đã bỏ dấu) */
+  var CATEGORIES = [
+    { id: 'pha',   label: 'Đèn pha / Pickleball', icon: '🏓',
+      keys: ['den pha', 'pha led', 'module', 'pickleball', 'tennis', 'san the thao', 'san bong', 'chong choi', 'pha cob', 'den thap'] },
+    { id: 'duong', label: 'Đèn đường', icon: '🛣️',
+      keys: ['den duong', 'duong led', 'cao ap', 'la hanh tinh', 'chiec la', 'cong lo', 'duong do thi', 'duong lang', 'duong lien xa'] },
+    { id: 'xuong', label: 'Đèn nhà xưởng', icon: '🏭',
+      keys: ['nha xuong', 'highbay', 'ufo', 'nha kho', 'xuong may', 'den xuong', 'nha xuong ufo'] },
+    { id: 'cay',   label: 'Đèn chiếu cây', icon: '🌳',
+      keys: ['chieu cay', 'san vuon', 'canh quan', 'roi cay', 'chieu diem', 'am dat', 'am nuoc', 'cam co'] },
+    { id: 'nguon', label: 'Nguồn / Driver', icon: '🔌',
+      keys: ['nguon', 'driver', 'done', 'philips xitanium', 'xitanium', 'meanwell', 'mean well', 'inventronics', 'osram', 'lifud', 'moso', 'sosen', 'nguon to ong', 'chong set', 'cam bien'] },
+    { id: 'solar', label: 'Đèn năng lượng mặt trời', icon: '☀️',
+      keys: ['nang luong mat troi', 'solar', 'pin lifepo4', 'lifepo4', 'ban chai', 'den pha nang luong'] }
+  ];
+  function categoryById(id) {
+    for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].id === id) return CATEGORIES[i];
+    return null;
+  }
+  /* Nhận diện nhóm từ text khách gõ hoặc từ cột category của sản phẩm */
+  function detectCategory(text) {
+    var t = ' ' + normalizeVN(text) + ' ';
+    var best = null, bestScore = 0;
+    CATEGORIES.forEach(function (c) {
+      var score = 0;
+      c.keys.forEach(function (k) { if (t.indexOf(' ' + k) !== -1 || t.indexOf(k + ' ') !== -1) score += k.split(' ').length * 2; });
+      if (score > bestScore) { bestScore = score; best = c.id; }
+    });
+    return bestScore > 0 ? best : null;
+  }
+
+  function parseEntities(text) {
+    var raw = String(text || '');
+    var t = normalizeVN(raw);
+    var out = { watt: null, quantity: null, budget: null, category: detectCategory(raw) };
+    var m = t.match(/(\d{1,4})\s*w\b/) || t.match(/(\d{1,4})\s*watt/);
+    if (m) out.watt = parseInt(m[1], 10);
+    m = t.match(/(\d{1,5})\s*(cai|bo|chiec|den|tru|cot|san|cay)\b/);
+    if (m) out.quantity = parseInt(m[1], 10);
+    m = t.match(/(\d+(?:[.,]\d+)?)\s*(trieu|tr)\b/);
+    if (m) out.budget = Math.round(parseFloat(m[1].replace(',', '.')) * 1000000);
+    else {
+      m = t.match(/(\d+(?:[.,]\d+)?)\s*(nghin|ngan|k)\b/);
+      if (m) out.budget = Math.round(parseFloat(m[1].replace(',', '.')) * 1000);
+    }
+    return out;
+  }
+
+  function tokenSet(s) {
+    var set = {};
+    normalizeVN(s).split(' ').forEach(function (w) { if (w.length > 1) set[w] = true; });
+    return set;
+  }
+  /* Chấm điểm 1 dòng FAQ [keyword, synonym, answer] với câu hỏi */
+  function scoreFaq(row, query) {
+    var q = normalizeVN(query);
+    if (!q || !row) return 0;
+    var score = 0;
+    var kw = normalizeVN(row[0] || '');
+    if (kw && q.indexOf(kw) !== -1) score += 10 + kw.split(' ').length * 2;
+    String(row[1] || '').split(',').forEach(function (syn) {
+      var s = normalizeVN(syn);
+      if (s && q.indexOf(s) !== -1) score += 6 + s.split(' ').length;
+    });
+    var kwTokens = tokenSet((row[0] || '') + ' ' + (row[1] || ''));
+    q.split(' ').forEach(function (w) { if (kwTokens[w]) score += 1; });
+    return score;
+  }
+  function rankFaqs(faqs, query) {
+    return (faqs || []).map(function (row) { return { row: row, score: scoreFaq(row, query) }; })
+      .filter(function (x) { return x.score > 0; })
+      .sort(function (a, b) { return b.score - a.score; });
+  }
+
+  /* Sản phẩm chuẩn hoá: {sku,category,watt,price,spec,warranty,keyword,landing,catId,wattNum} */
+  function normalizeProduct(row) {
+    if (!row || !row[0]) return null;
+    var wattNum = parseInt(String(row[2] || '').replace(/[^\d]/g, ''), 10);
+    return {
+      sku: String(row[0]).trim(),
+      category: String(row[1] || '').trim(),
+      watt: String(row[2] || '').trim(),
+      wattNum: isNaN(wattNum) ? null : wattNum,
+      price: Number(String(row[3] || '').replace(/[^\d.]/g, '')) || 0,
+      spec: String(row[4] || '').trim(),
+      warranty: String(row[5] || '').trim(),
+      keyword: String(row[6] || '').trim(),
+      landing: safeUrl(row[7]),
+      catId: detectCategory((row[1] || '') + ' ' + (row[6] || ''))
+    };
+  }
+  function scoreProduct(p, ctx, query) {
+    var score = 0;
+    var q = normalizeVN(query || '');
+    if (ctx && ctx.category && p.catId === ctx.category) score += 40;
+    if (ctx && ctx.sku && normalizeVN(p.sku) === normalizeVN(ctx.sku)) score += 100;
+    if (q && q.indexOf(normalizeVN(p.sku)) !== -1) score += 100;
+    if (ctx && ctx.watt && p.wattNum) {
+      var diff = Math.abs(p.wattNum - ctx.watt);
+      if (diff === 0) score += 50;
+      else score += Math.max(0, 30 - diff / 10);
+    }
+    if (ctx && ctx.budget && p.price) {
+      if (p.price <= ctx.budget) score += 25;
+      else if (p.price <= ctx.budget * 1.2) score += 5;
+      else score -= 25;
+    }
+    var kwTokens = tokenSet(p.category + ' ' + p.keyword + ' ' + p.sku);
+    q.split(' ').forEach(function (w) { if (kwTokens[w]) score += 2; });
+    return score;
+  }
+  function rankProducts(products, ctx, query, limit) {
+    return (products || []).map(function (p) { return { p: p, score: scoreProduct(p, ctx, query) }; })
+      .filter(function (x) { return x.score > 0; })
+      .sort(function (a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        var aw = (ctx && ctx.watt && a.p.wattNum) ? Math.abs(a.p.wattNum - ctx.watt) : 9999;
+        var bw = (ctx && ctx.watt && b.p.wattNum) ? Math.abs(b.p.wattNum - ctx.watt) : 9999;
+        return aw - bw;
+      })
+      .slice(0, limit || 3)
+      .map(function (x) { return x.p; });
+  }
+
+  function validatePhoneVN(phone) {
+    var s = String(phone || '').replace(/[\s.\-()]/g, '');
+    if (s.indexOf('+84') === 0) s = '0' + s.slice(3);
+    else if (s.indexOf('84') === 0 && s.length === 11) s = '0' + s.slice(2);
+    return /^0(3|5|7|8|9)\d{8}$/.test(s) ? s : '';
+  }
+  /* Gói mọi thông tin phụ vào note — API chỉ chắc chắn lưu name/phone/note */
+  function buildNote(f) {
+    var lines = [];
+    if (f.need) lines.push('Nhu cầu: ' + f.need);
+    if (f.sku) lines.push('Sản phẩm quan tâm: ' + f.sku);
+    if (f.quantity) lines.push('Số lượng dự kiến: ' + f.quantity);
+    if (f.province) lines.push('Tỉnh/thành giao hàng: ' + f.province);
+    if (f.type) lines.push('Loại khách: ' + f.type);
+    if (f.context) lines.push('Ngữ cảnh tư vấn: ' + f.context);
+    lines.push('Nguồn: Chatbot TDL AI v5 trên website');
+    return lines.join('\n');
+  }
+
+  return {
+    normalizeVN: normalizeVN, escapeHtml: escapeHtml, formatPrice: formatPrice, safeUrl: safeUrl,
+    CATEGORIES: CATEGORIES, categoryById: categoryById, detectCategory: detectCategory,
+    parseEntities: parseEntities, scoreFaq: scoreFaq, rankFaqs: rankFaqs,
+    normalizeProduct: normalizeProduct, scoreProduct: scoreProduct, rankProducts: rankProducts,
+    validatePhoneVN: validatePhoneVN, buildNote: buildNote
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Pure;
+</script>
+
+<script>
+'use strict';
 (function () {
-    'use strict';
+  if (typeof document === 'undefined') return;
+  var P = Pure;
+  var esc = P.escapeHtml;
 
-    var API_URL       = 'https://script.google.com/macros/s/AKfycbyLIkmrpcl4N5L--bZUkeLVQlVuLsr1nURC3klPWhB7liuTkTETJZniqSS5Z_c8WmwX/exec';
-    var MSG_COOLDOWN  = 2000;
-    var FORM_COOLDOWN = 15000;
-    var MAX_HISTORY   = 20;
+  /* ---------- Luồng sàng lọc theo nhóm hàng ---------- */
+  var FLOWS = {
+    pha: { title: 'Đèn pha / sân pickleball', steps: [
+      { key: 'Quy mô sân', q: 'Sân của anh/chị quy mô thế nào ạ?', options: ['1 sân pickleball', '2 sân pickleball', 'Sân tennis / sân bóng', 'Khu vực ngoài trời khác'] },
+      { key: 'Cột đèn', q: 'Anh/chị dự kiến lắp mấy cột, cao khoảng bao nhiêu mét?', options: ['4 cột, cao 6m', '6 cột, cao 6–8m', 'Chưa có cột, cần tư vấn', 'Nhập tay'] },
+      { key: 'Mục đích', q: 'Sân dùng chơi phong trào hay thi đấu ạ?', options: ['Chơi phong trào', 'Thi đấu / kinh doanh sân', 'Cả hai'] }
+    ]},
+    duong: { title: 'Đèn đường LED', steps: [
+      { key: 'Loại đường', q: 'Đường cần chiếu sáng là loại nào ạ?', options: ['Đường làng / liên xã', 'Đường khu dân cư', 'Đường đô thị / khu công nghiệp', 'Sân bãi / khuôn viên'] },
+      { key: 'Cột đèn', q: 'Cột đèn cao khoảng bao nhiêu, khoảng cách giữa các cột ạ?', options: ['Cột 6m', 'Cột 8–10m', 'Cột trên 10m', 'Chưa có cột, cần tư vấn'] },
+      { key: 'Nguồn điện', q: 'Anh/chị dùng điện lưới hay năng lượng mặt trời ạ?', options: ['Điện lưới', 'Năng lượng mặt trời', 'Chưa quyết, cần tư vấn'] }
+    ]},
+    xuong: { title: 'Đèn nhà xưởng', steps: [
+      { key: 'Diện tích', q: 'Nhà xưởng của anh/chị diện tích khoảng bao nhiêu m² ạ?', options: ['Dưới 500m²', '500–1.000m²', '1.000–3.000m²', 'Trên 3.000m²'] },
+      { key: 'Chiều cao trần', q: 'Trần xưởng cao khoảng bao nhiêu mét ạ?', options: ['Dưới 5m', '5–7m', '7–10m', 'Trên 10m'] },
+      { key: 'Ngành nghề', q: 'Xưởng mình làm ngành gì để em tư vấn độ sáng phù hợp ạ?', options: ['Sản xuất / cơ khí', 'May mặc / điện tử', 'Kho bãi', 'Ngành khác'] }
+    ]},
+    cay: { title: 'Đèn chiếu cây / sân vườn', steps: [
+      { key: 'Chiều cao cây', q: 'Cây cần chiếu cao khoảng bao nhiêu mét ạ?', options: ['Dưới 3m', '3–5m', '5–8m', 'Trên 8m'] },
+      { key: 'Màu sáng', q: 'Anh/chị thích ánh sáng màu gì ạ?', options: ['Vàng ấm', 'Trắng', 'Đổi màu RGB', 'Cần tư vấn'] },
+      { key: 'Số lượng', q: 'Anh/chị dự kiến chiếu khoảng bao nhiêu cây ạ?', options: ['1–5 cây', '6–20 cây', 'Trên 20 cây', 'Cả khuôn viên'] }
+    ]},
+    nguon: { title: 'Nguồn / Driver LED', steps: [
+      { key: 'Nhu cầu', q: 'Anh/chị cần nguồn cho đèn gì, hay thay nguồn hỏng ạ?', options: ['Thay nguồn đèn hỏng', 'Lắp đèn mới', 'Mua sỉ về bán / dự án'] },
+      { key: 'Thông số cũ', q: 'Nguồn cũ của anh/chị hãng gì, bao nhiêu W ạ? (gửi ảnh nhãn qua Zalo càng tốt)', options: ['DONE', 'Philips', 'Meanwell / Inventronics', 'Chưa rõ, cần kiểm tra'] },
+      { key: 'Số lượng', q: 'Anh/chị cần khoảng bao nhiêu chiếc ạ?', options: ['1–10 chiếc', '11–50 chiếc', 'Trên 50 chiếc'] }
+    ]},
+    solar: { title: 'Đèn năng lượng mặt trời', steps: [
+      { key: 'Vị trí lắp', q: 'Anh/chị lắp đèn ở đâu ạ?', options: ['Sân nhà / cổng', 'Đường làng / ngõ xóm', 'Trang trại / khu đất rộng', 'Công trình / dự án'] },
+      { key: 'Thời gian sáng', q: 'Anh/chị cần đèn sáng mỗi đêm khoảng bao lâu ạ?', options: ['4–6 giờ', '6–10 giờ', 'Cả đêm', 'Cần tư vấn'] },
+      { key: 'Diện tích chiếu', q: 'Khu vực cần chiếu rộng khoảng bao nhiêu ạ?', options: ['Nhỏ, quanh nhà', 'Vừa, sân vườn', 'Rộng, đường / bãi'] }
+    ]}
+  };
+  var GROUP_BUTTONS = [
+    { label: '🏓 Đèn pha / Pickleball', action: 'flow:pha' },
+    { label: '🛣️ Đèn đường', action: 'flow:duong' },
+    { label: '🏭 Nhà xưởng', action: 'flow:xuong' },
+    { label: '🌳 Chiếu cây', action: 'flow:cay' },
+    { label: '🔌 Nguồn driver', action: 'flow:nguon' },
+    { label: '☀️ Solar', action: 'flow:solar' },
+    { label: '🤝 Đại lý / báo giá', action: 'ask:chính sách đại lý và báo giá sỉ' },
+    { label: '🛡️ Bảo hành / giao hàng', action: 'ask:bảo hành và giao hàng' }
+  ];
 
-    var isLoading      = false;
-    var lastMsgTime    = 0;
-    var lastSubmitTime = 0;
-    var chatHistory    = [];
+  /* ---------- Trạng thái ---------- */
+  var db = { faq: [], products: [], config: Object.assign({}, DEFAULT_CONFIG), loaded: false, loadFailed: false };
+  var ctx = { category: null, watt: null, quantity: null, budget: null, sku: null };
+  var flow = null; /* {id, step, answers:{}} */
+  var lastSendAt = 0, submitting = false, lastSubmitAt = 0;
 
-    /* ─── CONTEXTUAL NEXT-QUESTION MAP ─────────────────────────
-       Mỗi topic → mảng gợi ý câu tiếp theo phù hợp nhất
-    ────────────────────────────────────────────────────────── */
-    var NEXT_Q = {
-        'thanh_toan': [
-            { icon:'🛡️', text:'Chính sách bảo hành đèn' },
-            { icon:'🚚', text:'Phương thức vận chuyển' },
-            { icon:'📋', text:'Nhận báo giá dự án', action:'modal' }
-        ],
-        'pickleball': [
-            { icon:'💡', text:'Đèn pha LED 200W chi tiết' },
-            { icon:'📜', text:'CO/CQ đèn sân thể thao' },
-            { icon:'📋', text:'Nhận báo giá sân Pickleball', action:'modal' }
-        ],
-        'chiet_khau': [
-            { icon:'📜', text:'Giấy tờ CO/CQ xuất xứ' },
-            { icon:'🚚', text:'Chính sách vận chuyển sỉ' },
-            { icon:'📋', text:'Đăng ký đại lý chính thức', action:'modal' }
-        ],
-        'co_cq': [
-            { icon:'🏷️', text:'Chính sách chiết khấu đại lý' },
-            { icon:'⏳', text:'Tuổi thọ đèn LED bao lâu?' },
-            { icon:'📋', text:'Xin hồ sơ kỹ thuật CO/CQ', action:'modal' }
-        ],
-        'bao_hanh': [
-            { icon:'🏷️', text:'Chiết khấu đại lý TDL' },
-            { icon:'📜', text:'Chứng chỉ CO/CQ linh kiện' },
-            { icon:'📋', text:'Nhận báo giá có bảo hành', action:'modal' }
-        ],
-        'tuoi_tho': [
-            { icon:'🛡️', text:'Chính sách bảo hành đổi mới' },
-            { icon:'🔦', text:'Xem đèn pha LED 200W' },
-            { icon:'🏭', text:'Đèn nhà xưởng UFO 150W' }
-        ],
-        'van_chuyen': [
-            { icon:'💳', text:'Phương thức thanh toán' },
-            { icon:'🏷️', text:'Chiết khấu khi mua sỉ' },
-            { icon:'📋', text:'Báo giá + phí vận chuyển', action:'modal' }
-        ],
-        'product': [
-            { icon:'🏷️', text:'Chiết khấu đại lý sản phẩm này' },
-            { icon:'🛡️', text:'Chính sách bảo hành' },
-            { icon:'📋', text:'Đặt hàng / Nhận báo giá', action:'modal' }
-        ],
-        'default': [
-            { icon:'🔦', text:'Đèn pha LED 200W' },
-            { icon:'🏭', text:'Đèn nhà xưởng UFO' },
-            { icon:'📋', text:'Nhận báo giá ngay', action:'modal' }
-        ]
-    };
+  var chatEl = document.getElementById('tdl-chat');
+  var inputEl = document.getElementById('tdl-input');
+  var sendBtn = document.getElementById('tdl-send');
 
-    /* ─── FALLBACK DATABASE ─────────────────────────────────── */
-    var db = {
-        faq: [
-            null,
-            ['chiết khấu đại lý','chính sách sỉ,chiet khau,dai ly','**Chính sách chiết khấu đại lý Thành Đạt LED:**\n\n• Chiết khấu từ **30% – 45%** tùy giá trị đơn hàng.\n• Đơn từ 50 triệu: chiết khấu 35%, trên 200 triệu: 45%.\n• Hỗ trợ ký hợp đồng đại lý chính thức kèm CO/CQ đầy đủ.','chiet_khau'],
-            ['linh kiện xuất xứ CO CQ','giấy tờ,chung chi,co cq,co/cq,chứng chỉ','Toàn bộ sản phẩm Thành Đạt LED sử dụng:\n\n• **Chip LED**: Bridgelux, Cree – chứng chỉ RoHS, CE.\n• **Driver**: Philips, Done, Meanwell – **CO/CQ đầy đủ** phục vụ nghiệm thu công trình.\n• Hồ sơ kỹ thuật gửi qua email/Zalo ngay khi yêu cầu.','co_cq'],
-            ['tuổi thọ đèn led','tuoi tho,bao lau,ben khong,ben','Đèn LED Thành Đạt sử dụng chip và driver chính hãng đạt tuổi thọ **50.000 giờ** hoạt động liên tục – tương đương hơn 11 năm nếu dùng 12h/ngày. Tiết kiệm tối đa chi phí bảo trì.','tuoi_tho'],
-            ['chính sách bảo hành','bao hanh,loi thi sao,hong,doi','**Bảo hành Thành Đạt LED:**\n• Bảo hành chính hãng **2 – 5 năm** tùy dòng sản phẩm.\n• Hỗ trợ kỹ thuật 24/7 qua Zalo/Hotline.','bao_hanh'],
-            ['phương thức vận chuyển','van chuyen,giao hang,ship,phi ship','**Vận chuyển Thành Đạt LED:**\n\n• **Nội thành HN/HCM**: giao trong 2 – 4 giờ, hỗ trợ COD.\n• **Toàn quốc**: giao qua đối tác vận chuyển uy tín (3 – 5 ngày), phí thoả thuận theo khối lượng.\n• **Đơn dự án lớn**: xe riêng, đóng gói kiện cứng bảo vệ đèn an toàn.','van_chuyen']
-        ],
-        products: [
-            null,
-            // [0]sku  [1]category  [2]watt  [3]price  [4]Thông số  [5]warranty  [6]keyword  [7]landing
-            ['TDLF-MKH200','đèn pha','200w',1950000,'Đèn pha led module 200w khung hộp','2 - 3 năm','đèn pha 200w,module 200w,pickleball 200w,đèn pha','https://khuyenmai.thanhdatled.com/landing-pickleball-200w-tdl/'],
-            ['TDLF-MKH300','đèn pha','300w',2950000,'Đèn pha led module 300w khung hộp','2 - 3 năm','đèn pha 300w,module 300w,pickleball 300w','https://thanhdatled.com'],
-            ['TDLF-MKH150','đèn pha','150w',1550000,'Đèn pha led module 150w khung hộp','2 - 3 năm','đèn pha 150w,module 150w','https://thanhdatled.com'],
-            ['TDLF-MKH50','đèn pha','50w',650000,'Đèn pha led module 50w khung hộp','2 - 3 năm','đèn pha 50w,module 50w,pickleball 50w','https://khuyenmai.thanhdatled.com/landing-pickleball-200w-tdl/']
-        ],
-        config: { hotline:'0986474671', zalo:'https://zalo.me/0986474671' }
-    };
+  function saveCtx() {
+    try { sessionStorage.setItem('tdl_v5_ctx', JSON.stringify(ctx)); } catch (e) {}
+  }
+  function restoreCtx() {
+    try {
+      var s = sessionStorage.getItem('tdl_v5_ctx');
+      if (s) ctx = Object.assign(ctx, JSON.parse(s));
+    } catch (e) {}
+  }
+  function zaloUrl() { return P.safeUrl(db.config.zalo) || DEFAULT_CONFIG.zalo; }
+  function hotline() { return String(db.config.hotline || DEFAULT_CONFIG.hotline); }
 
-    /* ─── BACKGROUND SYNC ───────────────────────────────────── */
-    function syncFromSheet() {
-        fetch(API_URL)
-            .then(function(r){ return r.json(); })
-            .then(function(data){
-                if (data && data.faq && data.faq.length > 1) {
-                    db.faq      = data.faq;
-                    db.products = data.products;
-                    db.config   = data.config;
-                    var zBtn = document.getElementById('cfgZaloBtn');
-                    if (zBtn && db.config.zalo) zBtn.href = db.config.zalo;
-                }
-            })
-            .catch(function(){});
+  /* ---------- Render ---------- */
+  function scrollDown() { requestAnimationFrame(function () { chatEl.scrollTop = chatEl.scrollHeight; }); }
+  function addMsg(html, who) {
+    var wrap = document.createElement('div');
+    wrap.className = 'tdl-msg ' + (who === 'user' ? 'user' : 'ai');
+    var ava = document.createElement('div');
+    ava.className = 'tdl-msg-ava';
+    ava.textContent = who === 'user' ? 'Bạn' : 'TDL';
+    var bubble = document.createElement('div');
+    bubble.className = 'tdl-bubble';
+    bubble.innerHTML = html; /* html nội bộ: mọi dữ liệu ngoài đã escape trước khi ghép */
+    wrap.appendChild(ava); wrap.appendChild(bubble);
+    chatEl.appendChild(wrap); scrollDown();
+    return bubble;
+  }
+  function addUser(text) { addMsg(esc(text).replace(/\n/g, '<br>'), 'user'); }
+  function addAiText(text) { return addMsg(esc(text).replace(/\n/g, '<br>'), 'ai'); }
+  function typing() {
+    var b = addMsg('<span class="tdl-typing"><span></span><span></span><span></span></span>', 'ai');
+    return function () { var w = b.parentNode; if (w) w.remove(); };
+  }
+  function chipsHtml(chips, label) {
+    if (!chips || !chips.length) return '';
+    var h = '<div class="tdl-chips">';
+    if (label) h += '<div class="tdl-chips-label">' + esc(label) + '</div>';
+    chips.forEach(function (c) {
+      if (c.href) h += '<a class="tdl-chip ' + esc(c.cls || '') + '" href="' + esc(c.href) + '" target="_blank" rel="noopener">' + esc(c.label) + '</a>';
+      else h += '<button type="button" class="tdl-chip ' + esc(c.cls || '') + '" data-action="' + esc(c.action) + '">' + esc(c.label) + '</button>';
+    });
+    return h + '</div>';
+  }
+  function productCard(p) {
+    var price = P.formatPrice(p.price);
+    var h = '<div class="tdl-prod">';
+    h += '<div class="tdl-prod-name">' + esc(p.category || 'Sản phẩm TDL') + (p.watt ? ' ' + esc(p.watt.toUpperCase()) : '') + '</div>';
+    h += '<div class="tdl-prod-sku">Mã: ' + esc(p.sku) + '</div>';
+    h += '<div class="tdl-prod-grid">';
+    h += '<div class="tdl-stat"><div class="tdl-stat-lbl">Giá hiển thị</div><div class="tdl-stat-val price">' + (price ? esc(price) : 'Liên hệ báo giá') + '</div></div>';
+    h += '<div class="tdl-stat"><div class="tdl-stat-lbl">Bảo hành</div><div class="tdl-stat-val">' + esc(p.warranty || 'Theo cấu hình') + '</div></div>';
+    h += '</div>';
+    if (p.spec) {
+      var spec = p.spec.length > 320 ? p.spec.slice(0, 320) + '…' : p.spec;
+      h += '<div class="tdl-prod-spec">' + esc(spec) + '</div>';
     }
-    syncFromSheet();
+    h += '<div class="tdl-prod-actions">';
+    h += '<button type="button" class="tdl-chip primary" data-action="quote-sku:' + esc(p.sku) + '">Báo giá mã này</button>';
+    if (p.landing) h += '<a class="tdl-chip" href="' + esc(p.landing) + '" target="_blank" rel="noopener">Xem chi tiết</a>';
+    h += '</div></div>';
+    return h;
+  }
+  function followupChips(catId) {
+    var chips = [];
+    if (catId && FLOWS[catId]) chips.push({ label: '🎯 Tư vấn chọn đúng loại', action: 'flow:' + catId });
+    chips.push({ label: '📋 Nhận báo giá', action: 'open-quote', cls: 'primary' });
+    chips.push({ label: '💬 Nhắn Zalo ' + hotline(), href: zaloUrl(), cls: 'zalo' });
+    return chips;
+  }
 
-    /* ─── SESSION STORAGE ───────────────────────────────────── */
-    function saveHistory() {
-        try { sessionStorage.setItem('tdl_chat', JSON.stringify(chatHistory.slice(-MAX_HISTORY))); } catch(_){}
-    }
-    function loadHistory() {
-        try {
-            var raw = sessionStorage.getItem('tdl_chat');
-            if (!raw) return;
-            var items = JSON.parse(raw);
-            if (!Array.isArray(items) || !items.length) return;
-            var w = document.getElementById('tdlWelcome');
-            var f = document.getElementById('tdlFloating');
-            if (w) w.remove();
-            if (f) f.remove();
-            items.forEach(function(m){
-                if (m.role === 'user') _renderUserBubble(m.text);
-                else _renderAIBubble(m.text, [], []);
-            });
-        } catch(_){}
-    }
+  /* ---------- Nạp dữ liệu API ---------- */
+  function loadData() {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+    return fetch(API_URL, ctrl ? { signal: ctrl.signal } : {})
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        if (timer) clearTimeout(timer);
+        var faq = Array.isArray(data.faq) ? data.faq : [];
+        var products = Array.isArray(data.products) ? data.products : [];
+        /* Bỏ dòng tiêu đề nếu có */
+        if (faq.length && P.normalizeVN(faq[0][0]) === 'keyword') faq = faq.slice(1);
+        if (products.length && P.normalizeVN(products[0][0]) === 'sku') products = products.slice(1);
+        db.faq = faq.filter(function (r) { return r && r[0] && r[2]; });
+        db.products = products.map(P.normalizeProduct).filter(Boolean);
+        if (data.config) db.config = Object.assign({}, DEFAULT_CONFIG, data.config);
+        db.loaded = true;
+        applyConfig();
+      })
+      .catch(function () {
+        if (timer) clearTimeout(timer);
+        db.loadFailed = true; /* không dùng dữ liệu dự phòng gây cam kết sai */
+      });
+  }
+  function applyConfig() {
+    document.getElementById('tdl-zalo-btn').href = zaloUrl();
+    document.getElementById('tdl-zalo-big').href = zaloUrl();
+    document.getElementById('tdl-zalo-big').textContent = '💬 Nhắn Zalo ' + hotline();
+    document.getElementById('tdl-hotline').textContent = hotline();
+  }
 
-    /* ─── SANITIZE & FORMAT ─────────────────────────────────── */
-    function sanitize(s) {
-        if (!s) return '';
-        if (typeof DOMPurify !== 'undefined') return DOMPurify.sanitize(String(s));
-        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-    function markdown(text) {
-        var s = sanitize(text);
-        s = s.replace(/\*\*(.*?)\*\*/g,'<strong style="color:#0369a1">$1</strong>');
-        s = s.replace(/•/g,'<span style="color:#0ea5e9">•</span>');
-        s = s.replace(/\n/g,'<br>');
-        return s;
-    }
-
-    /* ─── UTILS ─────────────────────────────────────────────── */
-    function getTime() { return new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}); }
-    function clean(s) { return String(s||'').toLowerCase().replace(/[.,\/#!$%^&*;:{}=\-_`~()]/g,'').replace(/\s+/g,' ').trim(); }
-    function norm(s)  { return clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
-    function showToast(msg) {
-        var ex = document.querySelector('.tdl-toast');
-        if (ex) ex.remove();
-        var t = document.createElement('div');
-        t.className = 'tdl-toast'; t.textContent = msg;
-        document.body.appendChild(t);
-        setTimeout(function(){ if(t.parentNode) t.remove(); }, 2400);
-    }
-    function setLoading(state) {
-        isLoading = state;
-        var btn = document.getElementById('tdlSendBtn');
-        if (btn) btn.disabled = state;
-        document.querySelectorAll('.tdl-float-btn,.tdl-hint,.tdl-chip').forEach(function(el){ el.disabled = state; });
-    }
-
-    /* ─── RENDER ────────────────────────────────────────────── */
-    function scrollChat() { var c = document.getElementById('tdl-chat'); if(c) c.scrollTop = c.scrollHeight; }
-
-    function _renderUserBubble(text) {
-        var chat = document.getElementById('tdl-chat');
-        var div  = document.createElement('div');
-        div.className = 'tdl-msg user';
-        div.innerHTML =
-            '<div><div class="tdl-bubble">'+markdown(text)+'</div>' +
-            '<div class="tdl-msg-time">'+getTime()+'</div></div>' +
-            '<div class="tdl-msg-avatar" aria-hidden="true">U</div>';
-        chat.appendChild(div); scrollChat();
-    }
-
-    function addUserMsg(text) {
-        var w = document.getElementById('tdlWelcome');
-        var f = document.getElementById('tdlFloating');
-        if (w) w.remove();
-        if (f) f.remove();
-        _renderUserBubble(text);
-        chatHistory.push({role:'user', text:text});
-        saveHistory();
-    }
-
-    function addTyping() {
-        var chat = document.getElementById('tdl-chat');
-        var div  = document.createElement('div');
-        div.className = 'tdl-msg ai'; div.id = 'tdlTyping';
-        div.innerHTML =
-            '<div class="tdl-msg-avatar" aria-hidden="true">AI</div>' +
-            '<div class="tdl-bubble"><div class="tdl-typing" aria-label="Đang nhập">' +
-            '<span></span><span></span><span></span></div></div>';
-        chat.appendChild(div); scrollChat();
-    }
-    function removeTyping() { var el=document.getElementById('tdlTyping'); if(el) el.remove(); }
-
-    function renderProductCard(row) {
-        // Cấu trúc Sheet: [0]sku [1]category [2]watt [3]price [4]Thông số [5]warranty [6]keyword [7]landing
-        var sku   = sanitize(row[0]||'TDL-LED');
-        var cat   = sanitize(row[1]||'Chiếu sáng');
-        var watt  = row[2] ? sanitize(String(row[2]).replace(/w$/i,''))+'W' : '---';
-        var price = isNaN(Number(String(row[3]).replace(/[^\d]/g,'')))
-                    ? sanitize(row[3]||'Liên hệ giá sỉ')
-                    : Number(String(row[3]).replace(/[^\d]/g,'')).toLocaleString('vi-VN')+' VNĐ';
-        var spec  = sanitize((row[4]||'').split('\n')[0]||''); // dòng đầu của Thông số
-        var war   = sanitize(row[5]||'2 – 3 năm');
-        var url   = sanitize(row[7]||'https://thanhdatled.com');
-        // Lấy tên từ dòng đầu Thông số, nếu không có thì tạo từ sku + watt
-        var name  = spec || (sku + ' ' + watt);
-        return '<div class="tdl-prod">'+
-            '<div class="tdl-prod-name">'+name+'</div>'+
-            '<div class="tdl-prod-sku">Mã: '+sku+' · '+cat+'</div>'+
-            '<div class="tdl-prod-grid">'+
-              '<div class="tdl-prod-stat"><div class="tdl-prod-stat-lbl">💰 Giá đại lý</div><div class="tdl-prod-stat-val price">'+price+'</div></div>'+
-              '<div class="tdl-prod-stat"><div class="tdl-prod-stat-lbl">⚡ Công suất</div><div class="tdl-prod-stat-val">'+watt+'</div></div>'+
-              '<div class="tdl-prod-stat"><div class="tdl-prod-stat-lbl">🔮 Chip LED</div><div class="tdl-prod-stat-val">Bridgelux/Philips/Cree</div></div>'+
-              '<div class="tdl-prod-stat"><div class="tdl-prod-stat-lbl">🛡️ Bảo hành</div><div class="tdl-prod-stat-val">'+war+'</div></div>'+
-            '</div>'+
-            '<a href="'+url+'" target="_blank" rel="noopener noreferrer" class="tdl-prod-link">🌐 Xem chi tiết & Đặt mua</a>'+
-        '</div>';
-    }
-
-    /* Render gợi ý câu tiếp theo thông minh */
-    function renderNextQ(topicKey) {
-        var list = NEXT_Q[topicKey] || NEXT_Q['default'];
-        var html = '<div class="tdl-suggest-row">' +
-                   '<div class="tdl-suggest-label">💬 Bạn có thể hỏi tiếp</div>';
-        list.forEach(function(item){
-            if (item.action === 'modal') {
-                html += '<button class="tdl-chip" onclick="tdlOpenModal()">' +
-                        item.icon + ' ' + sanitize(item.text) + '</button>';
-            } else {
-                var safeT = sanitize(item.text).replace(/'/g,"\\'");
-                html += '<button class="tdl-chip" onclick="tdlQuick(\''+safeT+'\')">' +
-                        item.icon + ' ' + sanitize(item.text) + '</button>';
-            }
-        });
-        html += '</div>';
-        return html;
-    }
-
-    var _xemThemId = 0;
-    function _renderAIBubble(text, products, topicKey) {
-        var chat = document.getElementById('tdl-chat');
-        var div  = document.createElement('div');
-        div.className = 'tdl-msg ai';
-        var prods = products || [];
-        var LIMIT = 3;
-        var visible  = prods.slice(0, LIMIT);
-        var hidden   = prods.slice(LIMIT);
-        var prodsHtml = visible.map(renderProductCard).join('');
-        var moreHtml  = '';
-        if (hidden.length > 0) {
-            var uid = 'tdlMore' + (++_xemThemId);
-            moreHtml =
-                '<div id="'+uid+'-more" style="display:none">' +
-                    hidden.map(renderProductCard).join('') +
-                '</div>' +
-                '<button class="tdl-xem-them" onclick="' +
-                    'document.getElementById(\''+uid+'-more\').style.display=\'block\';' +
-                    'this.style.display=\'none\';' +
-                    '">' +
-                    '➕ Xem thêm ' + hidden.length + ' sản phẩm' +
-                '</button>';
-        }
-        var nextHtml = topicKey ? renderNextQ(topicKey) : '';
-        div.innerHTML =
-            '<div class="tdl-msg-avatar" aria-hidden="true">AI</div>' +
-            '<div style="flex:1;min-width:0">' +
-              '<div class="tdl-bubble">' +
-                '<div>'+markdown(text)+'</div>' +
-                prodsHtml + moreHtml + nextHtml +
-              '</div>' +
-              '<div class="tdl-msg-time">'+getTime()+' · TDL AI</div>' +
-            '</div>';
-        chat.appendChild(div); scrollChat();
-    }
-
-    function addAIMsg(text, products, topicKey) {
-        _renderAIBubble(text, products, topicKey);
-        chatHistory.push({role:'ai', text:text});
-        saveHistory();
-    }
-
-    /* ─── MATCHING ──────────────────────────────────────────── */
-    function matchFAQ(tC, tN) {
-        if (!db.faq || db.faq.length < 2) return null;
-        for (var i=1; i<db.faq.length; i++) {
-            var row = db.faq[i]; if (!row||!row[0]) continue;
-            var kC = clean(row[0]), kN = norm(row[0]);
-            if (tC.includes(kC)||kC.includes(tC)||tN.includes(kN)) return row;
-            var syns = String(row[1]||'').split(',');
-            for (var j=0; j<syns.length; j++) {
-                var sC=clean(syns[j]),sN=norm(syns[j]);
-                if (sC&&(tC.includes(sC)||sC.includes(tC)||tN.includes(sN))) return row;
-            }
-        }
-        return null;
-    }
-    function matchProducts(tC, tN) {
-        var found=[];
-        if (!db.products||db.products.length<2) return found;
-
-        // Trích watt user gõ: "200w", "300w"...
-        var wattMatch = tN.match(/(\d+)\s*w/);
-        var userWatt  = wattMatch ? wattMatch[1]+'w' : null;
-
-        for (var i=1; i<db.products.length; i++) {
-            var row=db.products[i]; if (!row||!row[0]) continue;
-            // [0]sku [1]category [2]watt [3]price [4]Thông số [5]warranty [6]keyword [7]landing
-            var pCat = norm(row[1]||'');
-            var pWatt= norm(String(row[2]||'').replace(/\s/g,''));
-            var kwHit= String(row[6]||'').split(',').some(function(k){
-                var kk=norm(k.trim()); return kk&&(tN===kk||tN.includes(kk));
-            });
-            var catHit = tN.includes(pCat)||tC===clean(row[1]||'');
-
-            if (userWatt) {
-                // Có gõ watt → chỉ lấy đúng watt đó (trong category khớp hoặc keyword khớp)
-                if (pWatt===userWatt && (catHit||kwHit)) found.push(row);
-            } else {
-                // Không gõ watt → lấy theo category hoặc keyword
-                if (catHit||kwHit) found.push(row);
-            }
-        }
-        return found;
-    }
-
-    /* ─── SEND ──────────────────────────────────────────────── */
-    window.tdlSend = function() {
-        if (isLoading) return;
-        var now = Date.now();
-        if (now - lastMsgTime < MSG_COOLDOWN) { showToast('⏳ Vui lòng đợi giây lát!'); return; }
-        lastMsgTime = now;
-
-        var input    = document.getElementById('tdlQ');
-        var userText = input.value.trim();
-        if (!userText) return;
-        input.value = '';
-        setLoading(true);
-        addUserMsg(userText);
-        addTyping();
-
-        setTimeout(function(){
-            try {
-                var tC = clean(userText), tN = norm(userText);
-                var replyText='', products=[], topicKey='default';
-
-                if (tN.includes('thanh toan')||tN.includes('phuong thuc thanh toan')) {
-                    topicKey  = 'thanh_toan';
-                    replyText = '**Phương thức thanh toán linh hoạt:**\n\n' +
-                                '• **Đơn lẻ / COD:** Kiểm tra hàng, thanh toán trực tiếp cho shipper.\n\n' +
-                                '• **Dự án / số lượng lớn:** Tạm ứng 30–50% khi đặt sản xuất, thanh toán phần còn lại khi nhận đủ hàng / nghiệm thu sân.';
-                }
-                else if (tN.includes('pickleball')||tN.includes('san pickleball')||tN.includes('chong choi')) {
-                    topicKey  = 'pickleball';
-                    replyText = '**Đèn LED chuyên dụng cho Sân Pickleball:**\n\n' +
-                                '• Dòng **Đèn pha module chống chói** 200W–300W – góc chiếu rộng, triệt tiêu lóa mắt khi nhìn bóng.\n\n' +
-                                '• Chip Bridgelux, Driver Meanwell, **CO/CQ đầy đủ** nghiệm thu.\n\n' +
-                                'Nhấn **[Nhận báo giá]** hoặc nhắn Zalo để nhận hồ sơ kỹ thuật miễn phí!';
-                    products  = matchProducts(tC, tN);
-                }
-                else {
-                    var faqRow = matchFAQ(tC, tN);
-                    if (faqRow) {
-                        replyText = faqRow[2];
-                        topicKey  = faqRow[3] || 'default';
-                    } else {
-                        products = matchProducts(tC, tN);
-                        if (products.length) {
-                            topicKey  = 'product';
-                            replyText = 'TDL AI đã tìm thấy sản phẩm phù hợp bên dưới ạ:';
-                        } else {
-                            topicKey  = 'default';
-                            var hl = (db.config&&db.config.hotline)?db.config.hotline:'0986474671';
-                            replyText = 'Dạ, em chưa tìm thấy thông tin khớp trong hệ thống. ' +
-                                        'Anh/chị vui lòng liên hệ trực tiếp Hotline/Zalo **'+hl+'** ' +
-                                        'để được tư vấn báo giá chiết khấu tốt nhất ạ!';
-                        }
-                    }
-                }
-
-                removeTyping();
-                addAIMsg(replyText, products, topicKey);
-            } catch(err) {
-                console.error('TDL Engine Error:', err);
-                removeTyping();
-                addAIMsg('Hệ thống đang xử lý. Vui lòng thử lại!', [], null);
-            } finally {
-                setLoading(false);
-            }
-        }, 120);
-    };
-
-    window.tdlQuick = function(text) {
-        if (isLoading) return;
-        var inp = document.getElementById('tdlQ');
-        if (inp) { inp.value=text; tdlSend(); }
-    };
-
-    /* ─── MODAL ─────────────────────────────────────────────── */
-    window.tdlOpenModal  = function() { document.getElementById('tdlOverlay').classList.add('open'); };
-    window.tdlCloseModal = function() {
-        document.getElementById('tdlOverlay').classList.remove('open');
-        document.getElementById('tdlForm').reset();
-    };
-
-    window.tdlSubmit = async function(e) {
-        e.preventDefault();
-        var now = Date.now();
-        if (now-lastSubmitTime < FORM_COOLDOWN) {
-            showToast('⏳ Vui lòng đợi '+Math.ceil((FORM_COOLDOWN-(now-lastSubmitTime))/1000)+'s trước khi gửi lại!');
-            return;
-        }
-        var name  = document.getElementById('tdlName').value.trim();
-        var phone = document.getElementById('tdlPhone').value.trim();
-        var note  = document.getElementById('tdlNote').value.trim();
-        if (!name)                        { showToast('Vui lòng nhập họ tên!'); return; }
-        if (!/^[0-9]{9,11}$/.test(phone)) { showToast('Số điện thoại không hợp lệ!'); return; }
-
-        var btn = document.getElementById('tdlSubmitBtn');
-        btn.disabled=true; btn.textContent='ĐANG GỬI...';
-
-        try {
-            var res = await fetch(API_URL, {
-                method:'POST', headers:{'Content-Type':'text/plain'},
-                body: JSON.stringify({name:name,phone:phone,note:note})
-            });
-            if (!res.ok) throw new Error('HTTP '+res.status);
-            lastSubmitTime = Date.now();
-            tdlCloseModal();
-            showToast('✅ Gửi thành công! Chúng tôi sẽ liên hệ sớm.');
-            addAIMsg(
-                'Cảm ơn **'+sanitize(name)+'** đã gửi thông tin! ' +
-                'Chúng tôi sẽ gọi lại số **'+sanitize(phone)+'** trong thời gian sớm nhất ạ.',
-                [], 'chiet_khau'
-            );
-        } catch(_) {
-            showToast('❌ Gửi thất bại. Vui lòng thử lại hoặc nhắn Zalo!');
-        } finally {
-            btn.disabled=false; btn.textContent='GỬI YÊU CẦU NGAY';
-        }
-    };
-
-    /* ─── KEYBOARD & EVENTS ─────────────────────────────────── */
-    function initKeyboard() {
-        var inp = document.getElementById('tdlQ');
-        if (!inp) return;
-        inp.addEventListener('keydown', function(e){
-            if (e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); tdlSend(); }
-        });
-    }
-    document.addEventListener('keydown', function(e){ if(e.key==='Escape') tdlCloseModal(); });
-    document.getElementById('tdlOverlay').addEventListener('click', function(e){ if(e.target===this) tdlCloseModal(); });
-
-    /* ─── INIT ──────────────────────────────────────────────── */
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function(){ initKeyboard(); loadHistory(); });
+  /* ---------- Luồng sàng lọc ---------- */
+  function startFlow(catId) {
+    if (!FLOWS[catId]) return;
+    ctx.category = catId; saveCtx();
+    flow = { id: catId, step: 0, answers: {} };
+    markActiveGroup(catId);
+    addAiText('Dạ, em tư vấn ' + FLOWS[catId].title.toLowerCase() + ' cho anh/chị nhé. Em hỏi nhanh vài ý để chọn đúng loại, tránh mua thừa hoặc thiếu sáng ạ.');
+    askFlowStep();
+  }
+  function askFlowStep() {
+    var f = FLOWS[flow.id], step = f.steps[flow.step];
+    var chips = step.options.map(function (o) { return { label: o, action: 'flow-answer:' + o }; });
+    addMsg(esc(step.q) + chipsHtml(chips, 'Chọn nhanh hoặc gõ câu trả lời'), 'ai');
+  }
+  function answerFlow(value) {
+    var f = FLOWS[flow.id], step = f.steps[flow.step];
+    if (value === 'Nhập tay') { inputEl.focus(); addAiText('Anh/chị gõ giúp em thông tin ở ô nhập bên dưới nhé.'); return; }
+    flow.answers[step.key] = value;
+    var ent = P.parseEntities(value);
+    if (ent.watt) ctx.watt = ent.watt;
+    if (ent.quantity) ctx.quantity = ent.quantity;
+    saveCtx();
+    flow.step++;
+    if (flow.step < f.steps.length) { askFlowStep(); return; }
+    finishFlow();
+  }
+  function flowSummaryText() {
+    if (!flow) return '';
+    var f = FLOWS[flow.id];
+    var parts = Object.keys(flow.answers).map(function (k) { return k + ': ' + flow.answers[k]; });
+    return f.title + (parts.length ? ' — ' + parts.join('; ') : '');
+  }
+  function finishFlow() {
+    var summary = flowSummaryText();
+    var ranked = P.rankProducts(db.products, ctx, summary, 2);
+    var h = '<div class="tdl-summary"><b>Tóm tắt nhu cầu:</b><br>' + esc(summary) + '</div>';
+    if (ranked.length) {
+      h += '<div style="margin-top:10px">Theo nhu cầu trên, anh/chị tham khảo trước ' + (ranked.length > 1 ? 'các mẫu' : 'mẫu') + ' này ạ. Giá cuối theo số lượng và cấu hình, em báo chính xác khi có thông tin liên hệ:</div>';
+      ranked.forEach(function (p) { h += productCard(p); });
+      ctx.sku = ranked[0].sku; saveCtx();
     } else {
-        initKeyboard(); loadHistory();
+      h += '<div style="margin-top:10px">Em đã ghi nhận nhu cầu. Anh/chị để lại thông tin, đội ngũ kỹ thuật sẽ chọn mẫu phù hợp và báo giá chính xác ạ.</div>';
+    }
+    h += chipsHtml([
+      { label: '📋 Nhận báo giá theo nhu cầu này', action: 'open-quote-flow', cls: 'primary' },
+      { label: '💬 Nhắn Zalo ' + hotline(), href: zaloUrl(), cls: 'zalo' },
+      { label: 'Hỏi thêm nhóm khác', action: 'show-groups' }
+    ]);
+    addMsg(h, 'ai');
+    /* giữ flow để điền form; chỉ xoá khi bắt đầu luồng khác */
+  }
+
+  /* ---------- Bộ não trả lời ---------- */
+  function updateCtxFromText(text) {
+    var ent = P.parseEntities(text);
+    if (ent.category) ctx.category = ent.category;
+    if (ent.watt) ctx.watt = ent.watt;
+    if (ent.quantity) ctx.quantity = ent.quantity;
+    if (ent.budget) ctx.budget = ent.budget;
+    var skuHit = db.products.filter(function (p) { return P.normalizeVN(text).indexOf(P.normalizeVN(p.sku)) !== -1; })[0];
+    if (skuHit) { ctx.sku = skuHit.sku; if (skuHit.catId) ctx.category = skuHit.catId; if (skuHit.wattNum) ctx.watt = skuHit.wattNum; }
+    saveCtx();
+    return ent;
+  }
+  function screeningQuestion(catId) {
+    var map = {
+      pha: 'Để chọn đúng công suất, anh/chị cho em biết sân rộng khoảng bao nhiêu, dự kiến mấy cột đèn ạ?',
+      duong: 'Anh/chị cho em biết đường rộng khoảng bao nhiêu mét, cột đèn cao bao nhiêu để em chọn công suất chuẩn ạ?',
+      xuong: 'Anh/chị cho em biết diện tích xưởng và chiều cao trần để em tính số lượng đèn phù hợp ạ?',
+      cay: 'Cây của anh/chị cao khoảng bao nhiêu mét, cần chiếu bao nhiêu cây ạ?',
+      nguon: 'Anh/chị cho em biết nguồn cũ hãng gì, bao nhiêu W (hoặc gửi ảnh nhãn qua Zalo) để em chọn đúng mã thay thế ạ?',
+      solar: 'Anh/chị lắp ở đâu và cần đèn sáng mỗi đêm khoảng bao lâu ạ?'
+    };
+    return map[catId] || 'Anh/chị dự kiến số lượng khoảng bao nhiêu, giao về tỉnh nào để em báo giá chính xác ạ?';
+  }
+  function respond(text) {
+    var q = P.normalizeVN(text);
+    var ent = updateCtxFromText(text);
+    var isPriceAsk = /(gia|bao nhieu|bao gia|gia si|gia tot|bang gia)/.test(q);
+    var rankedFaq = P.rankFaqs(db.faq, text);
+    var topFaq = rankedFaq[0];
+    var rankedProducts = P.rankProducts(db.products, ctx, text, 3);
+    var hasProductIntent = !!(ent.category || ctx.sku && q.indexOf(P.normalizeVN(ctx.sku)) !== -1 || (ent.watt && ctx.category));
+
+    /* Chào hỏi */
+    if (/^(xin chao|chao|hello|hi|alo)\b/.test(q) && q.length < 30) {
+      addMsg('Dạ em chào anh/chị! Em là trợ lý tư vấn của <b>Thành Đạt LED</b>. Anh/chị đang cần đèn cho sân thể thao, nhà xưởng, đường, sân vườn hay nguồn driver ạ?' +
+        chipsHtml(GROUP_BUTTONS.slice(0, 6).map(function (g) { return { label: g.label, action: g.action }; }), 'Chọn nhóm cần tư vấn'), 'ai');
+      return;
     }
 
+    /* Hỏi giá / hỏi sản phẩm cụ thể -> ưu tiên thẻ sản phẩm đúng nhóm + công suất gần nhất */
+    if ((isPriceAsk || hasProductIntent) && rankedProducts.length && (ent.category || ent.watt || isPriceAsk)) {
+      var cat = ctx.category ? P.categoryById(ctx.category) : null;
+      var intro = 'Dạ, ' + (cat ? cat.label.toLowerCase() : 'sản phẩm') +
+        (ctx.watt ? ' khoảng ' + ctx.watt + 'W' : '') + ' bên em có các mẫu phù hợp này ạ:';
+      var h = esc(intro);
+      rankedProducts.forEach(function (p) { h += productCard(p); });
+      h += '<div style="margin-top:10px">' + esc(screeningQuestion(ctx.category)) + '</div>';
+      h += chipsHtml(followupChips(ctx.category));
+      addMsg(h, 'ai');
+      return;
+    }
+
+    /* Câu hỏi chính sách / kiến thức -> trả lời từ FAQ Sheet */
+    if (topFaq && topFaq.score >= 6) {
+      var answer = String(topFaq.row[2] || '').trim();
+      var extra = String(topFaq.row[3] || '').trim();
+      var body = esc(answer).replace(/\n/g, '<br>');
+      if (extra && answer.indexOf(extra) === -1) body += '<br>' + esc(extra).replace(/\n/g, '<br>');
+      body += '<div style="margin-top:10px">' + esc(screeningQuestion(ctx.category)) + '</div>';
+      body += chipsHtml(followupChips(ctx.category));
+      addMsg(body, 'ai');
+      return;
+    }
+
+    /* Có nhóm hàng nhưng chưa có sản phẩm khớp -> vào luồng sàng lọc */
+    if (ent.category && FLOWS[ent.category]) { startFlow(ent.category); return; }
+
+    /* Không hiểu / API lỗi -> trung tính, không bịa */
+    var sorry = db.loadFailed
+      ? 'Dạ, hệ thống dữ liệu của em đang tải chậm nên em chưa tra cứu chính xác được. Anh/chị nhắn Zalo ' + hotline() + ' để đội ngũ tư vấn ngay, hoặc chọn nhóm hàng bên dưới để em hỗ trợ tiếp ạ.'
+      : 'Dạ, em chưa hiểu rõ ý anh/chị. Anh/chị chọn giúp em nhóm hàng đang quan tâm, hoặc mô tả thêm (loại đèn, công suất, số lượng) để em tư vấn đúng ạ.';
+    addMsg(esc(sorry) + chipsHtml([
+      { label: '🏓 Đèn pha / Pickleball', action: 'flow:pha' },
+      { label: '🛣️ Đèn đường', action: 'flow:duong' },
+      { label: '🏭 Nhà xưởng', action: 'flow:xuong' },
+      { label: '🔌 Nguồn driver', action: 'flow:nguon' },
+      { label: '📋 Nhận báo giá', action: 'open-quote', cls: 'primary' },
+      { label: '💬 Nhắn Zalo ' + hotline(), href: zaloUrl(), cls: 'zalo' }
+    ]), 'ai');
+  }
+
+  function handleUserText(text) {
+    var clean = String(text || '').trim();
+    if (!clean) return;
+    var now = Date.now();
+    if (now - lastSendAt < 600) return;
+    lastSendAt = now;
+    addUser(clean);
+    inputEl.value = '';
+    var stop = typing();
+    setTimeout(function () {
+      stop();
+      if (flow && flow.step < FLOWS[flow.id].steps.length && !P.detectCategory(clean)) {
+        answerFlow(clean);
+      } else {
+        if (flow && P.detectCategory(clean) && P.detectCategory(clean) !== flow.id) flow = null;
+        respond(clean);
+      }
+    }, 450);
+  }
+
+  /* ---------- Nhóm gợi ý nhanh ---------- */
+  var groupsEl = document.getElementById('tdl-groups');
+  GROUP_BUTTONS.forEach(function (g) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'tdl-group'; b.textContent = g.label;
+    b.setAttribute('data-action', g.action);
+    groupsEl.appendChild(b);
+  });
+  function markActiveGroup(catId) {
+    Array.prototype.forEach.call(groupsEl.children, function (b) {
+      b.classList.toggle('active', b.getAttribute('data-action') === 'flow:' + catId);
+    });
+  }
+
+  /* ---------- Hành động từ nút ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el) return;
+    var action = el.getAttribute('data-action') || '';
+    if (action.indexOf('flow:') === 0) {
+      var catId = action.slice(5);
+      addUser(P.categoryById(catId) ? P.categoryById(catId).label : catId);
+      var stop1 = typing();
+      setTimeout(function () { stop1(); startFlow(catId); }, 350);
+    } else if (action.indexOf('flow-answer:') === 0) {
+      var val = action.slice('flow-answer:'.length);
+      addUser(val);
+      Array.prototype.forEach.call(el.parentNode.querySelectorAll('button'), function (b) { b.disabled = true; });
+      var stop2 = typing();
+      setTimeout(function () { stop2(); if (flow) answerFlow(val); }, 350);
+    } else if (action.indexOf('ask:') === 0) {
+      handleUserText(action.slice(4));
+    } else if (action.indexOf('quote-sku:') === 0) {
+      ctx.sku = action.slice('quote-sku:'.length); saveCtx();
+      openQuote({ sku: ctx.sku });
+    } else if (action === 'open-quote') {
+      openQuote({});
+    } else if (action === 'open-quote-flow') {
+      openQuote({ need: flowSummaryText(), sku: ctx.sku || '' });
+    } else if (action === 'show-groups') {
+      addMsg('Anh/chị muốn tư vấn thêm nhóm nào ạ?' +
+        chipsHtml(GROUP_BUTTONS.map(function (g) { return { label: g.label, action: g.action }; })), 'ai');
+    }
+  });
+  sendBtn.addEventListener('click', function () { handleUserText(inputEl.value); });
+  inputEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); handleUserText(inputEl.value); } });
+  document.getElementById('tdl-quote-btn').addEventListener('click', function () { openQuote({}); });
+  document.getElementById('tdl-quote-open').addEventListener('click', function () { openQuote({}); });
+
+  /* ---------- Form báo giá ---------- */
+  var overlay = document.getElementById('tdl-overlay');
+  var formMsg = document.getElementById('tdl-form-msg');
+  function field(id) { return document.getElementById(id); }
+  function contextText() {
+    var parts = [];
+    if (flow) parts.push(flowSummaryText());
+    else if (ctx.category && P.categoryById(ctx.category)) parts.push('Nhóm quan tâm: ' + P.categoryById(ctx.category).label);
+    if (ctx.watt) parts.push('Công suất đã nêu: ' + ctx.watt + 'W');
+    if (ctx.budget) parts.push('Ngân sách đã nêu: ' + P.formatPrice(ctx.budget));
+    return parts.join('; ');
+  }
+  function openQuote(prefill) {
+    prefill = prefill || {};
+    formMsg.className = 'tdl-form-msg'; formMsg.textContent = '';
+    if (prefill.need || (!field('q-need').value && contextText())) field('q-need').value = prefill.need || contextText();
+    if (prefill.sku || ctx.sku) field('q-sku').value = prefill.sku || ctx.sku;
+    if (ctx.quantity && !field('q-qty').value) field('q-qty').value = ctx.quantity + ' bộ';
+    overlay.classList.add('open');
+    setTimeout(function () { field('q-name').focus(); }, 250);
+  }
+  function closeQuote() { overlay.classList.remove('open'); }
+  document.getElementById('tdl-modal-close').addEventListener('click', closeQuote);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeQuote(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeQuote(); });
+
+  function toast(msg) {
+    var t = document.getElementById('tdl-toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  document.getElementById('tdl-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (submitting) return;
+    if (Date.now() - lastSubmitAt < 15000) { toast('Anh/chị vừa gửi rồi ạ, đội ngũ sẽ liên hệ sớm.'); return; }
+    var name = field('q-name').value.trim();
+    var phone = P.validatePhoneVN(field('q-phone').value);
+    document.getElementById('f-name').classList.toggle('invalid', !name);
+    document.getElementById('f-phone').classList.toggle('invalid', !phone);
+    if (!name || !phone) { toast('Anh/chị kiểm tra lại họ tên và số điện thoại giúp em nhé.'); return; }
+
+    var note = P.buildNote({
+      need: field('q-need').value.trim(),
+      sku: field('q-sku').value.trim(),
+      quantity: field('q-qty').value.trim(),
+      province: field('q-province').value.trim(),
+      type: field('q-type').value,
+      context: contextText()
+    });
+    var btn = field('q-submit');
+    submitting = true; btn.disabled = true; btn.textContent = 'Đang gửi…';
+    formMsg.className = 'tdl-form-msg'; formMsg.textContent = '';
+
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+    /* text/plain tránh preflight CORS; Apps Script vẫn đọc được JSON trong body */
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ name: name, phone: phone, note: note }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      lastSubmitAt = Date.now();
+      formMsg.className = 'tdl-form-msg ok';
+      formMsg.textContent = '✅ Đã gửi thành công! Đội ngũ Thành Đạt LED sẽ liên hệ số ' + phone + ' để báo giá. Cần gấp anh/chị nhắn Zalo ' + hotline() + ' giúp em nhé.';
+      btn.textContent = 'Đã gửi ✓';
+      addAiText('Em đã nhận thông tin của anh/chị ' + name + ' rồi ạ. Đội ngũ Thành Đạt LED sẽ liên hệ báo giá sớm nhất. Cảm ơn anh/chị!');
+      setTimeout(function () { closeQuote(); btn.disabled = false; btn.textContent = 'Gửi yêu cầu báo giá'; }, 2200);
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      formMsg.className = 'tdl-form-msg fail';
+      formMsg.textContent = '⚠️ Gửi chưa thành công do kết nối. Anh/chị bấm gửi lại, hoặc nhắn Zalo ' + hotline() + ' để được báo giá ngay ạ.';
+      btn.disabled = false; btn.textContent = 'Gửi lại yêu cầu báo giá';
+    }).then(function () { submitting = false; });
+  });
+
+  /* ---------- Khởi tạo ---------- */
+  restoreCtx();
+  applyConfig();
+  var welcome = document.createElement('div');
+  welcome.className = 'tdl-welcome';
+  welcome.innerHTML = '<div class="icon">💡</div><h3>Chào anh/chị, em là TDL AI</h3>' +
+    '<p>Trợ lý tư vấn đèn LED của Thành Đạt LED. Chọn nhóm hàng bên dưới hoặc gõ câu hỏi, em tư vấn chọn đúng loại và báo giá nhanh ạ.</p>';
+  chatEl.appendChild(welcome);
+  addMsg('Anh/chị đang cần tư vấn nhóm nào ạ?' +
+    chipsHtml(GROUP_BUTTONS.map(function (g) { return { label: g.label, action: g.action }; }), 'Tư vấn nhanh'), 'ai');
+  loadData().then(function () {
+    if (db.loadFailed) {
+      document.getElementById('tdl-status').textContent = 'Đang trực tuyến · Zalo ' + hotline();
+    }
+  });
 })();
 </script>
 </body>
